@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ringing…</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f2f4f7;margin:0;padding:20px;color:#222}
+  .card{max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+  h1{font-size:22px;margin-top:0}
+  #toggleBtn{
+    display:block;width:100%;padding:14px 12px;font-size:18px;font-weight:bold;
+    border:none;border-radius:10px;color:#fff;cursor:pointer;line-height:1.3;
+  }
+  #toggleBtn:active{transform:scale(.98)}
+  #toggleBtn.ofis{background:#1a73e8}
+  #toggleBtn.g{background:#e65100}
+  #toggleBtn small{display:block;font-size:13px;font-weight:normal;opacity:.9}
+  h2{font-size:16px;border-bottom:2px solid #eee;padding-bottom:6px;margin-top:22px}
+  h2.past-title{font-size:13px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;margin:6px 0;background:#f8f9fa;font-size:16px}
+  .item.past{padding:5px 8px;margin:3px 0;font-size:12px;background:#fdecea;border:1px solid #e53935;color:#c62828;font-weight:bold}
+  .next{background:#e6f4ea;border:2px solid #34a853;font-weight:bold}
+  .badge{font-size:12px;background:#eee;padding:3px 8px;border-radius:20px}
+  .past .badge{font-size:10px;padding:2px 6px;background:#ffcdd2;color:#b71c1c}
+  .ring-badge{font-size:12px;background:#1a73e8;color:#fff;padding:3px 8px;border-radius:20px;font-weight:bold}
+  .past .ring-badge{font-size:10px;padding:2px 6px}
+  .empty{color:#888;padding:10px 0}
+  .past-empty{font-size:12px;color:#888;padding:5px 0}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Ringing…</h1>
+
+  <button id="toggleBtn" class="ofis"></button>
+
+  <h2>Gelecek 5 Servis</h2>
+  <div id="future"></div>
+
+  <h2 class="past-title">Geçmiş 3 Servis</h2>
+  <div id="past"></div>
+</div>
+
+<script>
+const DATA = {
+  R1: {
+    "Ofis": ["08:23","08:33","08:43","08:53","09:03","09:13","09:23","09:33","09:43","09:53","10:03","10:13","10:23","10:33","10:43","10:53","11:03","11:13","11:23","11:33","11:43","11:53","12:03","12:13","12:23","12:33","12:43","12:53","13:03","13:13","13:23","13:33","13:43","13:53","14:03","14:13","14:23","14:33","14:43","14:53","15:03","15:13","15:23","15:33","15:43","15:53","16:03","16:13","16:23","16:33","16:43","16:53","17:03","17:13","17:53","18:23","18:53","19:23","19:53","20:23","20:53","21:23","21:53","22:23","22:53"],
+    "G": ["08:00","08:10","08:20","08:30","08:40","08:50","09:00","09:10","09:20","09:30","09:40","09:50","10:00","10:10","10:20","10:30","10:40","10:50","11:00","11:10","11:20","11:30","11:40","11:50","12:00","12:10","12:20","12:30","12:40","12:50","13:00","13:10","13:20","13:30","13:40","13:50","14:00","14:10","14:20","14:30","14:40","14:50","15:00","15:10","15:20","15:30","15:40","15:50","16:00","16:10","16:20","16:30","16:40","16:50","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30"]
+  },
+  R2: {
+    "Ofis": ["08:09","08:29","08:49","09:09","09:29","09:49","10:09","10:29","10:49","11:09","11:29","11:49","12:09","12:29","12:49","13:09","13:29","13:49","14:09","14:29","14:49","15:09","15:29","15:49","16:09","16:29","16:49"],
+    "G": ["08:11","08:31","08:51","09:11","09:31","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:11","12:31","12:51","13:11","13:31","13:51","14:11","14:31","14:51","15:11","15:31","15:51","16:11","16:31","16:51"]
+  },
+  R3: {
+    "Ofis": ["08:24","08:44","09:04","09:24","09:44","10:04","10:24","10:44","11:04","11:24","11:44","12:04","12:24","12:44","13:04","13:24","13:44","14:04","14:24","14:44","15:04","15:24","15:44","16:04","16:24","16:44","16:59","17:44","18:14","18:44","19:14","19:44","20:14","20:44","21:14","21:44","22:14","22:44"],
+    "G": ["08:26","08:46","09:06","09:26","09:46","10:06","10:26","10:46","11:06","11:26","11:46","12:06","12:26","12:46","13:06","13:26","13:46","14:06","14:26","14:46","15:06","15:26","15:46","16:06","16:26","16:46","17:06","17:46","18:16","18:46","19:16","19:46","20:16","20:46","21:16","21:46","22:16"]
+  },
+  EK: {
+    "Ofis": ["18:10", "18:45"],
+    "G": ["06:30","06:38","06:45","06:52","07:15","07:30","07:35","07:40","07:45","07:50","07:55","08:05","08:17"]
+  }
+};
+
+let place = "Ofis";
+const toMin = t => { const [h,m]=t.split(":").map(Number); return h*60+m; };
+
+function render(){
+  const now = new Date();
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  const btn = document.getElementById("toggleBtn");
+
+  if (place === "Ofis") {
+    btn.className = "ofis";
+    btn.innerHTML = "Ofis → Kapı <small>(Yön Değiştir)</small>";
+  } else {
+    btn.className = "g";
+    btn.innerHTML = "Kapı → Ofis <small>(Yön Değiştir)</small>";
+  }
+
+  let all = [];
+  for (const ring of ["R1","R2","R3","EK"]) {
+    for (const t of (DATA[ring][place] || [])) {
+      all.push({ ring, time: t, min: toMin(t) });
+    }
+  }
+  all.sort((a,b) => a.min - b.min);
+
+  const future = all.filter(x => x.min > nowMin).slice(0,5);
+  const past = all.filter(x => x.min <= nowMin).slice(-3).reverse();
+
+  document.getElementById("future").innerHTML = future.length
+    ? future.map((x,i)=>`<div class="item ${i===0?'next':''}"><span><span class="ring-badge">${x.ring}</span> &nbsp;${x.time}</span><span class="badge">${x.min-nowMin} dk sonra</span></div>`).join('')
+    : '<div class="empty">Bugün kalan servis yok.</div>';
+
+  document.getElementById("past").innerHTML = past.length
+    ? past.map(x=>`<div class="item past"><span><span class="ring-badge">${x.ring}</span> &nbsp;${x.time}</span><span class="badge">${nowMin-x.min} dk önce</span></div>`).join('')
+    : '<div class="past-empty">Henüz geçen servis yok.</div>';
+}
+
+document.getElementById("toggleBtn").addEventListener("click", () => {
+  place = place === "Ofis" ? "G" : "Ofis";
+  render();
+});
+
+render();
+setInterval(render, 30000);
+</script>
+</body>
+</html>
